@@ -1,0 +1,57 @@
+name: Check and update the store
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "19 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - if: github.event_name != 'push'
+        run: python3 scripts/update.py
+      - run: |
+          python3 -m unittest discover -s tests -v
+          bash tests/hooks.sh
+      - id: changes
+        run: |
+          if ! git diff --quiet; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
+      - if: github.event_name == 'push' || steps.changes.outputs.changed == 'true'
+        run: |
+          test -c /dev/net/tun || sudo modprobe tun
+          bash tests/docker.sh
+      - id: tested
+        run: echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+      digest: ${{ steps.tested.outputs.digest }}
+
+  publish:
+    needs: check
+    if: needs.check.outputs.changed == 'true' && github.event_name != 'push'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - env:
+          TESTED: ${{ needs.check.outputs.digest }}
+        run: |
+          python3 scripts/update.py
+          test "$(git diff | sha256sum | cut -d' ' -f1)" = "$TESTED"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add provin-transmission/{docker-compose,umbrel-app}.yml
+          git commit -m "Update Transmission Tailscale from the Umbrel store"
+          git push origin HEAD:main
