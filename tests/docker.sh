@@ -28,9 +28,12 @@ networks:
     internal: true
 services:
   app_proxy:
+    stop_grace_period: 2s
     image: $image
     entrypoint: [python3, -m, http.server, "8080"]
   vpn:
+    restart: "no"
+    stop_grace_period: 2s
     environment:
       MULLVAD_EXIT_ID: nTEST
       PATH: /test:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -54,16 +57,17 @@ dc up -d
 ip_of() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(dc ps -q "$1")"; }
 target="http://$(ip_of vpn):9091/transmission/rpc"
 probe="http://$(ip_of app_proxy):8080/"
-rpc() { dc exec -T app_proxy curl -s --max-time 3 -o /dev/null -w '%{http_code}' "$@" "$target"; }
-for attempt in {1..30}; do
+rpc() { dc exec -T app_proxy curl -s --max-time 1 -o /dev/null -w '%{http_code}' "$@" "$target"; }
+for attempt in {1..15}; do
+  dc exec -T vpn true
   if [[ $(rpc) == 401 ]]; then break; fi
   sleep 1
 done
 [[ $(rpc) == 401 ]]
 [[ $(rpc -u "transmission:$APP_PASSWORD") == 409 ]]
-dc exec -T vpn wget -q -O /dev/null "$probe"
+dc exec -T vpn wget -T 5 -q -O /dev/null "$probe"
 dc exec -T server /usr/bin/curl --version
-drops() { dc exec -T vpn iptables -nvxL OUTPUT | awk '$3 == "DROP" {n+=$1} END{print n+0}'; }
+drops() { dc exec -T vpn iptables-nft -nvxL OUTPUT | awk '$3 == "DROP" {n+=$1} END{print n+0}'; }
 blocked() {
   local before
   before=$(drops)
@@ -78,3 +82,16 @@ dc exec -T vpn ip tuntap del dev tailscale0 mode tun
 blocked
 [[ $(rpc -u "transmission:$APP_PASSWORD") == 409 ]]
 echo "RPC usable, direct egress dropped before and after removing TUN."
+
+# Exercise the real, logged-out daemon too. No route to the Internet is needed.
+dc exec -T -d vpn /bin/sh -c 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin exec /bin/sh /opt/app/vpn.sh >/tmp/daemon.log 2>&1'
+for attempt in {1..12}; do
+  if dc exec -T vpn tailscale debug prefs >"$tmp/prefs" 2>/dev/null &&
+     dc exec -T vpn ip link show tailscale0 >/dev/null 2>&1; then
+    echo "Real Tailscale daemon created its TUN and accepts local queries."
+    exit 0
+  fi
+  sleep 1
+done
+dc exec -T vpn tail -n 25 /tmp/daemon.log
+exit 1

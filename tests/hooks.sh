@@ -14,7 +14,7 @@ cat > mock <<'SH'
 echo "$(basename "$0") $*" >>calls
 case "$(basename "$0")" in
   ip) echo '10.50.0.0/16 proto kernel scope link' ;;
-  iptables) exit "${FIREWALL_RC:-0}" ;;
+  iptables-nft) exit "${FIREWALL_RC:-0}" ;;
   id) echo 1000 ;;
   curl) echo "${RESPONSE:-Disconnected}"; exit "${CURL_RC:-0}" ;;
   sleep) exit 42 ;;
@@ -22,7 +22,7 @@ case "$(basename "$0")" in
 esac
 SH
 chmod +x mock
-for name in ip iptables ip6tables chown id curl tailscaled transmission-daemon sleep umbreld; do
+for name in ip iptables-nft ip6tables-nft chown id curl tailscaled transmission-daemon sleep umbreld; do
   ln -s mock "$name"
 done
 cp "$base/provin-transmission/hooks/resolv.conf" .
@@ -42,9 +42,9 @@ must_fail grep -q 'OUTPUT.*ACCEPT' calls
 : >calls
 sh vpn
 jq -e '.ExitNodeID == "nTEST" and .UseTailscaleDNSSettings == "never"' run/policy.json >/dev/null
-grep -q 'ip6tables .*--uid-owner 1000 -j DROP' calls
-grep -q 'iptables .*--uid-owner 1000 -j DROP' calls
-grep -q 'iptables .*tailscale0 .*--uid-owner 1000 -j ACCEPT' calls
+grep -q 'ip6tables-nft .*--uid-owner 1000 -j DROP' calls
+grep -q 'iptables-nft .*--uid-owner 1000 -j DROP' calls
+grep -q 'iptables-nft .*tailscale0 .*--uid-owner 1000 -j ACCEPT' calls
 grep -q '^tailscaled .*--syspolicy-file=' calls
 
 echo '{"download-dir":"/downloads/preserved"}' >config/settings.json
