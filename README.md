@@ -2,7 +2,7 @@
 
 Une application communautaire pour isoler Transmission derrière un nœud de sortie Mullvad. Elle crée un deuxième appareil Tailscale sur le même serveur. Le choix du VPN de cet appareil reste indépendant de celui de l'hôte. Aucun changement de route sur l'hôte, aucune redirection de port sur la box.
 
-**Cible** — umbrelOS 2.1.1 sur Linux, Docker avec TUN et les modules iptables IPv4/IPv6. Il faut une place disponible dans l'[option Mullvad de Tailscale](https://tailscale.com/docs/features/exit-nodes/mullvad-exit-nodes). Le premier démarrage nécessite le terminal. Cette version doit encore être validée sur une installation Umbrel réelle.
+**Cible** — umbrelOS 2.1.1 sur Linux, Docker avec TUN et nftables IPv4/IPv6. Il faut une place disponible dans l'[option Mullvad de Tailscale](https://tailscale.com/docs/features/exit-nodes/mullvad-exit-nodes). Le premier démarrage nécessite le terminal. Cette version doit encore être validée sur une installation Umbrel réelle.
 
 ## Installer
 
@@ -51,7 +51,7 @@ sudo docker exec provin-transmission_vpn_1 tailscale status --json |
   jq '{device: .Self.HostName, exit: .ExitNodeStatus}'
 sudo docker exec provin-transmission_server_1 curl -4fsS --max-time 10 \
   https://am.i.mullvad.net/connected
-sudo docker exec provin-transmission_vpn_1 iptables -nvxL OUTPUT
+sudo docker exec provin-transmission_vpn_1 iptables-nft -nvxL OUTPUT
 sudo docker logs --tail 15 provin-transmission_server_1
 ```
 
@@ -61,7 +61,7 @@ Vérifie l'identifiant choisi, la sortie en ligne et la réponse Mullvad. Pour t
 sudo docker exec provin-transmission_vpn_1 tailscale down
 sudo docker exec provin-transmission_server_1 curl -4fsS --noproxy '*' \
   --max-time 5 http://192.0.2.1/
-sudo docker exec provin-transmission_vpn_1 iptables -nvxL OUTPUT
+sudo docker exec provin-transmission_vpn_1 iptables-nft -nvxL OUTPUT
 sudo docker exec provin-transmission_vpn_1 tailscale up
 ```
 
