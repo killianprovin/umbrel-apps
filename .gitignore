@@ -1,0 +1,9 @@
+__pycache__/
+.env
+*.key
+*.state
+*.log
+provin-transmission/data/*
+!provin-transmission/data/config/
+provin-transmission/data/config/*
+!provin-transmission/data/config/.gitkeep
