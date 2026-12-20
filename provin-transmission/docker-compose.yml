@@ -1,0 +1,37 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: provin-transmission_vpn_1
+      APP_PORT: 9091
+
+  vpn:
+    image: tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45
+    entrypoint: ["/bin/sh", "/opt/app/vpn.sh"]
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - ${APP_DATA_DIR}/hooks:/opt/app:ro
+      - ${APP_DATA_DIR}/data/tailscale:/var/lib/tailscale
+      - ${APP_DATA_DIR}/data/config:/config
+    restart: on-failure
+    stop_grace_period: 30s
+
+  server:
+    image: linuxserver/transmission:4.1.5@sha256:5965c4fa29bdc5f2da0be179e12724c80c4afce1a839fcec265d534bd414c180
+    network_mode: service:vpn
+    depends_on: [vpn]
+    entrypoint: ["/bin/sh", "/opt/app/transmission.sh"]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /config
+      RPC_PASSWORD: ${APP_PASSWORD:?Missing Umbrel app password}
+    volumes:
+      - ${APP_DATA_DIR}/hooks:/opt/app:ro
+      - ${APP_DATA_DIR}/hooks/resolv.conf:/etc/resolv.conf:ro
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${UMBREL_ROOT}/data/storage/downloads:/downloads
+    restart: on-failure
+    stop_grace_period: 1m
