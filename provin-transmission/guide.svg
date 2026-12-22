@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="system-ui, sans-serif">
+  <title>Transmission passe par Mullvad. Les autres applications gardent leur route.</title>
+  <rect width="1200" height="675" fill="#121d30"/>
+  <text x="70" y="82" font-size="24" font-weight="600" letter-spacing="3" fill="#52dbc7">TRANSMISSION TAILSCALE</text>
+  <text x="68" y="156" font-size="52" font-weight="700" fill="#fff">Un VPN dédié à Transmission</text>
+  <rect x="70" y="212" width="1060" height="308" rx="26" fill="#1e2c43"/>
+  <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M345 302h108m-13-13 13 13-13 13m290-13h108m-13-13 13 13-13 13" stroke="#52dbc7"/>
+    <path d="M345 430h493m-13-13 13 13-13 13" stroke="#92a7c7"/>
+  </g>
+  <rect x="476" y="263" width="231" height="78" rx="18" fill="#165850"/>
+  <g font-size="28" font-weight="600" fill="#fff">
+    <text x="112" y="312">Transmission</text>
+    <text x="592" y="312" text-anchor="middle" fill="#a2fff0">Tailscale</text>
+    <text x="866" y="312">Sortie Mullvad</text>
+    <text x="112" y="440">Autres apps</text>
+    <text x="866" y="440">Sortie habituelle</text>
+  </g>
+  <text x="70" y="601" font-size="28" fill="#d2e0f2">Si le tunnel tombe, les transferts de Transmission sont bloqués.</text>
+</svg>
