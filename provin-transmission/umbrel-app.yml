@@ -1,44 +1,46 @@
-manifestVersion: 1
+manifestVersion: "2.0.0"
 id: provin-transmission
-name: Transmission Tailscale
-tagline: Une sortie Mullvad réservée à Transmission
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads
+    name: Téléchargements
+    note: Dossier accessible sous /downloads, à partager avec les éventuels gestionnaires de médias.
+    mounts:
+      - service: server
+        targetPath: /downloads
+        readOnly: false
+environment:
+  - name: MULLVAD_EXIT_ID
+    services: [vpn]
+    note: Identifiant de la sortie Mullvad. Ce champ reste vide jusqu’à la première connexion à Tailscale.
 category: networking
-version: "1.0.0"
-port: 9098
-path: /transmission/web/
+name: Transmission Tailscale
+version: "4.1.5"
+tagline: Client BitTorrent avec VPN Mullvad via Tailscale
 icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/icon.svg
-description: >-
-  Transmission utilise sa propre identité Tailscale et une sortie Mullvad.
-  L'hôte garde ses routes. Aucun port de pairs n'est publié.
-  Seul le trafic IPv4 de Transmission via le tunnel est autorisé vers Internet.
+description: |-
+  Transmission télécharge et partage des fichiers via une connexion VPN dédiée. Si le tunnel se coupe, les transferts s’interrompent. Les autres applications gardent leur connexion habituelle.
 
+  La première connexion nécessite l’option Mullvad de Tailscale et un accès au terminal de l’application. L’interface de Transmission devient disponible une fois le VPN configuré.
 
-  La première installation requiert une place Mullvad sur Tailscale et un accès
-  au terminal. Suivez le guide du dépôt pour connecter le nouvel appareil,
-  lui affecter une licence et choisir MULLVAD_EXIT_ID. Avant cette étape,
-  l'interface web reste volontairement indisponible.
-
-
-  Pour Sonarr, Radarr et Prowlarr, utilisez provin-transmission_vpn_1
-  sur le port 9091 avec les identifiants de cette application.
-  Sélectionnez le même dossier de téléchargements pour les applications concernées.
+  [Guide de première connexion](https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission)
 developer: killianprovin
-website: https://github.com/killianprovin/umbrel-apps
+website: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
 repo: https://github.com/killianprovin/umbrel-apps
 support: https://github.com/killianprovin/umbrel-apps/issues
-gallery: []
-releaseNotes: "Transmission 4.1.5 · Tailscale 1.106.6"
+submitter: killianprovin
+submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
+port: 9098
+path: /transmission/web/
+gallery:
+  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/guide.svg
+releaseNotes: "La version du paquet suit désormais celle de Transmission. Cette mise à jour conserve Transmission 4.1.5 et Tailscale 1.106.6. Le terminal de l’application donne directement accès au service VPN."
 dependencies: []
 implements:
   - transmission
 permissions:
   - STORAGE_DOWNLOADS
-storage:
-  dataRoot: data
+defaultShell: vpn
 defaultUsername: transmission
 deterministicPassword: true
-environment:
-  - name: MULLVAD_EXIT_ID
-    services:
-      - vpn
-    note: Identifiant stable de la sortie Mullvad fourni par le guide. Vide, le trafic de Transmission reste bloqué.

@@ -1,53 +1,44 @@
-manifestVersion: 1
+manifestVersion: "2.0.0"
 id: provin-lapse
 storage:
   dataRoot: data
 folderAccess:
   - id: movies
     name: Films
-    note: Choisis uniquement le dossier movies. LAPSE y corrige les sous-titres externes.
+    note: Dossier des films. LAPSE y enregistre les sous-titres corrigés et leurs sauvegardes.
     mounts:
       - service: server
         targetPath: /downloads/movies
         readOnly: false
   - id: shows
     name: Séries
-    note: Choisis uniquement le dossier shows. LAPSE y corrige les sous-titres externes.
+    note: Dossier des séries. LAPSE y enregistre les sous-titres corrigés et leurs sauvegardes.
     mounts:
       - service: server
         targetPath: /downloads/shows
         readOnly: false
 category: media
 name: LAPSE
-version: "2.6.0-1"
-tagline: Recale automatiquement les sous-titres des films et séries
+version: "2.6.1"
+tagline: Synchronisation automatique des sous-titres
 icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/icon.svg
-description: >-
-  LAPSE parcourt les dossiers Films et Séries dès le démarrage, puis surveille les
-  nouveaux fichiers. Il utilise les pistes intégrées ou l’audio comme référence
-  pour recaler les sous-titres externes.
+description: |-
+  LAPSE synchronise les sous-titres externes des films et des séries avec les dialogues. L’analyse démarre automatiquement dans les dossiers sélectionnés à l’installation.
 
+  Chaque correction peut être annulée. Si le résultat est incertain, LAPSE laisse le fichier intact.
 
-  Avant l’installation, désactive la synchronisation audio automatique de Bazarr.
-  Laisse les téléchargements de sous-titres activés. Accorde l’accès en écriture
-  aux seuls dossiers movies et shows.
-
-
-  Par défaut, LAPSE conserve l’original de chaque sous-titre modifié dans un
-  fichier .bak à ses côtés. Dans Library, utilise Undo selected pour le restaurer.
-  Les résultats incertains restent visibles dans Unsure sans modifier le sous-titre.
+  [Guide d’installation et utilisation avec Bazarr](https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse)
 developer: Rasmus Stisen Jensen
 website: https://schwponaco.org/lapse/
 repo: https://github.com/Schwponaco-org/lapse
 support: https://github.com/killianprovin/umbrel-apps/issues
+submitter: killianprovin
+submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse
 port: 18764
-gallery: []
-releaseNotes: >-
-  Passage au mode autonome avec le moteur LAPSE 2.6.0. Les deux dossiers choisis
-  passent en lecture et écriture. Le scan démarre automatiquement si LAPSE est actif.
-  Avant la mise à jour, clique sur Pause dans LAPSE et désactive la synchronisation
-  audio automatique dans Bazarr. Après la mise à jour, vérifie Settings → Folders,
-  puis clique sur Resume et Scan now.
+defaultShell: server
+gallery:
+  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/guide.svg
+releaseNotes: "LAPSE 2.6.1 améliore la détection des épisodes doubles et la navigation dans les grandes bibliothèques. Depuis la version 2.6.0 en lecture seule, la mise à jour active la synchronisation automatique avec sauvegarde des originaux. Si Bazarr est utilisé, sa synchronisation automatique doit être désactivée."
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS

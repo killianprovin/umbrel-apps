@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exercise both entrypoints and the optional update job without root or a network.
+# Exercise both entrypoints without root or a network.
 set -euo pipefail
 base=$(pwd)
 dir=$(mktemp -d)
@@ -18,11 +18,10 @@ case "$(basename "$0")" in
   id) echo 1000 ;;
   curl) echo "${RESPONSE:-Disconnected}"; exit "${CURL_RC:-0}" ;;
   sleep) exit 42 ;;
-  umbreld) echo "${UPDATES:-[]}" ;;
 esac
 SH
 chmod +x mock
-for name in ip iptables-nft ip6tables-nft chown id curl tailscaled transmission-daemon sleep umbreld; do
+for name in ip iptables-nft ip6tables-nft chown id curl tailscaled transmission-daemon sleep; do
   ln -s mock "$name"
 done
 cp "$base/provin-transmission/hooks/resolv.conf" .
@@ -63,8 +62,4 @@ jq -e '.["download-dir"] == "/downloads/preserved" and .["rpc-password"] == "dum
        and .["rpc-authentication-required"] and (.["port-forwarding-enabled"] | not)' \
   config/settings.json >/dev/null
 
-UPDATES='[{"id":"other"}]' bash "$base/scripts/auto-update.sh"
-must_fail grep -q 'apps.update.mutate' calls
-UPDATES='[{"id":"provin-transmission"}]' bash "$base/scripts/auto-update.sh"
-grep -qx 'umbreld client apps.update.mutate --appId provin-transmission' calls
-echo "Entrypoint and update checks passed"
+echo "Entrypoint checks passed"

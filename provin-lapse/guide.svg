@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="system-ui, sans-serif">
+  <title>Exemple de recalage de sous-titres de 800 millisecondes</title>
+  <rect width="1200" height="750" fill="#33485f"/>
+  <g transform="translate(0 37)">
+    <g fill="#c7dfed" font-size="24" font-weight="600">
+      <text x="70" y="82" letter-spacing="3">LAPSE</text>
+      <text x="1130" y="82" text-anchor="end">Exemple · +800 ms</text>
+    </g>
+    <text x="68" y="156" font-size="52" font-weight="700" fill="#faf9f5">Synchronisation des sous-titres</text>
+    <rect x="70" y="212" width="1060" height="308" rx="26" fill="#263b50"/>
+    <g stroke="#3b4c65" stroke-width="2" stroke-dasharray="6 6">
+      <path d="M288 242v248m160 0V242m160 0v248m160 0V242m160 0v248m160 0V242"/>
+    </g>
+    <g font-size="25" fill="#eef4fd">
+      <text x="108" y="293">Voix</text>
+      <text x="108" y="375">Avant</text>
+      <text x="108" y="457">Après</text>
+    </g>
+    <g id="speech" fill="none" stroke="#c7dfed" stroke-width="6" stroke-linecap="round">
+      <path d="M448 279v12m12-21v30m12-40v50m12-39v28m12-20v12m12-17v22m12-34v46m12-36v26m12-20v14m12-24v34m12-42v50m12-42v34m12-24v14m12-12v10m12-16v22m12-29v36m12-30v24m12-18v12"/>
+    </g>
+    <use href="#speech" x="360"/>
+    <path d="M341 366h162m198 0h162" stroke="#7388ab" stroke-width="42" stroke-linecap="round"/>
+    <path d="M469 448h162m198 0h162" stroke="#c7dfed" stroke-width="42" stroke-linecap="round"/>
+    <text x="70" y="601" font-size="28" fill="#d2e0f2">Le sous-titre apparaît 800 ms plus tard, au début de la réplique.</text>
+  </g>
+</svg>

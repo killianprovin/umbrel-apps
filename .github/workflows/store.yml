@@ -1,5 +1,6 @@
-name: Check and update the store
+name: Store
 on:
+  pull_request:
   push:
     branches: [main]
   schedule:
@@ -11,47 +12,52 @@ permissions:
 
 jobs:
   check:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - if: github.event_name != 'push'
-        run: python3 scripts/update.py
-      - run: |
-          python3 -m unittest discover -s tests -v
-          bash tests/hooks.sh
-      - id: changes
+      - name: Check upstream releases and image indexes
+        id: plan
         run: |
-          if ! git diff --quiet; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
-      - if: github.event_name == 'push' || steps.changes.outputs.changed == 'true'
+          case "$GITHUB_EVENT_NAME" in
+            schedule|workflow_dispatch) python3 .github/update.py ;;
+            *) python3 .github/update.py --dry-run ;;
+          esac
+          if ! git diff --quiet; then
+            echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test packaging and startup scripts
         run: |
+          PYTHONPATH=.github python3 -m unittest discover -s .github/tests -v
+          bash .github/tests/hooks.sh
+      - name: Test both apps in isolated Docker networks
+        if: github.event_name != 'schedule' || steps.plan.outputs.digest != ''
+        run: |
+          bash .github/tests/lapse.sh
           test -c /dev/net/tun || sudo modprobe tun
-          bash tests/docker.sh
-      - id: tested
-        run: echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-    outputs:
-      changed: ${{ steps.changes.outputs.changed }}
-      digest: ${{ steps.tested.outputs.digest }}
+          bash .github/tests/docker.sh
 
   publish:
     needs: check
-    if: needs.check.outputs.changed == 'true' && github.event_name != 'push'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.check.outputs.digest != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - env:
+      - name: Publish only the tested changes
+        env:
           TESTED: ${{ needs.check.outputs.digest }}
         run: |
-          python3 scripts/update.py
-          test "$(git diff | sha256sum | cut -d' ' -f1)" = "$TESTED"
+          python3 .github/update.py
+          git add provin-{lapse,transmission}/{docker-compose,umbrel-app}.yml
+          test "$(git diff --cached | sha256sum | cut -d' ' -f1)" = "$TESTED"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add provin-transmission/{docker-compose,umbrel-app}.yml
-          git commit -m "Update Transmission Tailscale from the Umbrel store"
+          git commit -m "Update verified Provin app images and versions"
           git push origin HEAD:main

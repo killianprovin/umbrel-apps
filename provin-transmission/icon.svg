@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="29" fill="#121d30"/>
-  <path d="M64 15 109 33v30c0 25-17 42-45 52-28-10-45-27-45-52V33Z" fill="#197c70"/>
-  <path d="M64 38v40m-17-16 17 17 17-17M45 92h38" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <title>Transmission Tailscale</title>
+  <rect width="128" height="128" rx="29" fill="#a45a46"/>
+  <path fill="#faf9f5" d="M60 18q4-2 8 0 14 8 32 12 6 1 6 8v22c0 26-21 44-38 51q-4 2-8 0C43 104 22 86 22 60V38q0-7 6-8 18-4 32-12Z"/>
+  <path d="M64 38v32M49 56l15 15 15-15M47 86h34" fill="none" stroke="#a45a46" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
