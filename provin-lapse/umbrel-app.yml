@@ -1,0 +1,46 @@
+manifestVersion: 1
+id: provin-lapse
+storage:
+  dataRoot: data
+folderAccess:
+  - id: movies
+    name: Films
+    note: Choisis le dossier movies de Bazarr. LAPSE le lit sous /downloads/movies.
+    mounts:
+      - service: server
+        targetPath: /downloads/movies
+        readOnly: true
+  - id: shows
+    name: Séries
+    note: Choisis le dossier shows de Bazarr. LAPSE le lit sous /downloads/shows.
+    mounts:
+      - service: server
+        targetPath: /downloads/shows
+        readOnly: true
+category: media
+name: LAPSE
+version: "2.6.0"
+tagline: Synchronise les sous-titres à la demande de Bazarr
+icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/icon.svg
+description: >-
+  LAPSE analyse les dialogues pour recaler les sous-titres de tes films et séries.
+  Cette édition fonctionne à la demande. Elle ne parcourt pas automatiquement ta
+  bibliothèque et accède aux médias en lecture seule. Bazarr applique les corrections.
+
+
+  Choisis les mêmes dossiers de films et de séries que dans Bazarr.
+  Dans Bazarr, ouvre Settings → Subtitles → Processing → Audio Synchronization.
+  Sélectionne LAPSE et saisis http://provin-lapse_server_1:8080 dans LAPSE URL.
+  Laisse le chemin de l’exécutable vide, puis clique sur Test avant de sauvegarder.
+developer: Rasmus Stisen Jensen
+website: https://schwponaco.org/lapse/
+repo: https://github.com/Schwponaco-org/lapse
+support: https://github.com/killianprovin/umbrel-apps/issues
+port: 18764
+gallery: []
+releaseNotes: Première version pour le store Provin, avec LAPSE 2.6.0.
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+backupIgnore:
+  - data/cache/*

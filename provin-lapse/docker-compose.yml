@@ -1,0 +1,17 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: provin-lapse_server_1
+      APP_PORT: 8080
+
+  server:
+    image: ghcr.io/schwponaco-org/lapse:2.6.0@sha256:7f6c34928b07c7d824aca84c880ae14ae32815c12f6c92d0fde625371b6c76dc
+    restart: on-failure
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      SCAN: "0"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${UMBREL_ROOT}/data/storage/downloads/movies:/downloads/movies:ro
+      - ${UMBREL_ROOT}/data/storage/downloads/shows:/downloads/shows:ro

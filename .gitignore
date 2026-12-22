@@ -3,6 +3,8 @@ __pycache__/
 *.key
 *.state
 *.log
+provin-lapse/data/*
+!provin-lapse/data/.gitkeep
 provin-transmission/data/*
 !provin-transmission/data/config/
 provin-transmission/data/config/*

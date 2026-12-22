@@ -1,4 +1,18 @@
-# Transmission Tailscale pour Umbrel
+# Store Provin pour Umbrel
+
+Ajoute `https://github.com/killianprovin/umbrel-apps` aux stores communautaires d’Umbrel. Les deux applications s’installent indépendamment.
+
+## LAPSE pour Bazarr
+
+1. Installe **LAPSE** depuis le store Provin. Pour **Films** et **Séries**, sélectionne respectivement les dossiers `movies` et `shows` que Bazarr voit sous `/downloads`. Sur un disque externe, choisis directement chacun des deux sous-dossiers.
+2. Dans **Bazarr → Settings → Subtitles → Processing → Audio Synchronization**, choisis **LAPSE**. Renseigne **LAPSE URL** avec `http://provin-lapse_server_1:8080`. Laisse **LAPSE Executable Path** vide et **Concurrent Syncs** à `1`.
+3. Clique sur **Test** et vérifie la version avant de sauvegarder. Le test vérifie la connexion. Lance ensuite une synchronisation sur un seul sous-titre pour vérifier l’accès à la vidéo.
+
+L’interface web passe par la connexion Umbrel. Bazarr communique directement avec le service sur le réseau interne. Les médias sont montés en lecture seule et le scan automatique est désactivé. Seul Bazarr écrit les corrections dans la bibliothèque. [Documentation de l’intégration](https://github.com/Schwponaco-org/lapse/blob/main/docs/bazarr.md).
+
+La version et l’empreinte de l’image sont fixées dans le store. Les mises à jour de LAPSE se publient manuellement dans le dépôt. Le workflow automatique actuel concerne uniquement Transmission Tailscale. Avant de désinstaller LAPSE, sélectionne à nouveau **ffsubsync** dans Bazarr.
+
+## Transmission Tailscale pour Umbrel
 
 Une application communautaire pour isoler Transmission derrière un nœud de sortie Mullvad. Elle crée un deuxième appareil Tailscale sur le même serveur. Le choix du VPN de cet appareil reste indépendant de celui de l'hôte. Aucun changement de route sur l'hôte, aucune redirection de port sur la box.
 
