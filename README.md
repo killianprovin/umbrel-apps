@@ -2,15 +2,21 @@
 
 Ajoute `https://github.com/killianprovin/umbrel-apps` aux stores communautaires d’Umbrel. Les deux applications s’installent indépendamment.
 
-## LAPSE pour Bazarr
+## LAPSE en mode autonome
 
-1. Installe **LAPSE** depuis le store Provin. Pour **Films** et **Séries**, sélectionne respectivement les dossiers `movies` et `shows` que Bazarr voit sous `/downloads`. Sur un disque externe, choisis directement chacun des deux sous-dossiers.
-2. Dans **Bazarr → Settings → Subtitles → Processing → Audio Synchronization**, choisis **LAPSE**. Renseigne **LAPSE URL** avec `http://provin-lapse_server_1:8080`. Laisse **LAPSE Executable Path** vide et **Concurrent Syncs** à `1`.
-3. Clique sur **Test** et vérifie la version avant de sauvegarder. Le test vérifie la connexion. Lance ensuite une synchronisation sur un seul sous-titre pour vérifier l’accès à la vidéo.
+Bazarr télécharge les sous-titres. LAPSE recale les fichiers externes déjà présents et surveille les nouveaux arrivants. Il peut prendre une piste intégrée comme référence. Le contenu des vidéos reste inchangé.
 
-L’interface web passe par la connexion Umbrel. Bazarr communique directement avec le service sur le réseau interne. Les médias sont montés en lecture seule et le scan automatique est désactivé. Seul Bazarr écrit les corrections dans la bibliothèque. [Documentation de l’intégration](https://github.com/Schwponaco-org/lapse/blob/main/docs/bazarr.md).
+1. **Avant de mettre à jour la version 2.6.0**, clique sur **Pause** dans LAPSE. Attends la fin des éventuelles synchronisations en cours dans Bazarr.
+2. Dans **Bazarr → Settings → Subtitles → Processing → Audio Synchronization**, désactive **Enable Automatic Subtitles Audio Synchronization** et sauvegarde. Garde la recherche et le téléchargement actifs.
+3. Dans Umbrel, mets à jour **LAPSE** sans le désinstaller. Vérifie que **Films** pointe sur `movies` et **Séries** sur `shows`. Ces deux dossiers passent en lecture et écriture. Pour une première installation, sélectionne ces deux sous-dossiers dès l’installation. Le scan démarre aussitôt si l’application est active.
+4. Dans **LAPSE → Settings**, vérifie les dossiers `/downloads/shows` et `/downloads/movies`, **Overwrite, keep a backup** et **Write nothing rather than an unsure guess**. Laisse **Sync even when there is little to go on** décoché. Les choix enregistrés dans l’interface ont priorité sur les valeurs du store.
+5. Si tu as mis LAPSE en pause, clique sur **Resume**, puis **Scan now**. Suis les résultats dans **Library**. **Scan now** tient compte du travail déjà fait. **Sync everything again** efface le suivi et reprend tout.
 
-La version et l’empreinte de l’image sont fixées dans le store. Les mises à jour de LAPSE se publient manuellement dans le dépôt. Le workflow automatique actuel concerne uniquement Transmission Tailscale. Avant de désinstaller LAPSE, sélectionne à nouveau **ffsubsync** dans Bazarr.
+Par défaut, LAPSE vérifie aussi les dossiers toutes les six heures. Il ignore les petits décalages constants inférieurs à 80 ms. Les résultats incertains restent dans **Unsure** sans créer d’autre piste. Si le texte correspond à un autre épisode, remplace le sous-titre dans Bazarr.
+
+Pour revenir en arrière, sélectionne la piste dans **Library → Undo selected**. Garde le fichier `.bak` adjacent pour pouvoir restaurer le premier original. LAPSE conserve le dernier résultat par paire vidéo/sous-titre dans sa base persistante. L’interface passe par l’authentification Umbrel.
+
+[Documentation de LAPSE](https://github.com/Schwponaco-org/lapse/blob/v2.6.0/docs/docker.md). La version et l’empreinte de l’image restent fixées dans le store. Les mises à jour de LAPSE se publient manuellement dans le dépôt.
 
 ## Transmission Tailscale pour Umbrel
 

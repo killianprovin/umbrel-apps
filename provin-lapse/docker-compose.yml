@@ -10,8 +10,13 @@ services:
     environment:
       PUID: "1000"
       PGID: "1000"
-      SCAN: "0"
+      MEDIA_ROOT: /downloads/shows,/downloads/movies
+      SCAN: "1"
+      SCAN_INTERVAL: "21600"
+      STRICT: "1"
+      MIN_SHIFT: "80"
+      NO_BACKUP: "0"
     volumes:
       - ${APP_DATA_DIR}/data:/data
-      - ${UMBREL_ROOT}/data/storage/downloads/movies:/downloads/movies:ro
-      - ${UMBREL_ROOT}/data/storage/downloads/shows:/downloads/shows:ro
+      - ${UMBREL_ROOT}/data/storage/downloads/movies:/downloads/movies:rw
+      - ${UMBREL_ROOT}/data/storage/downloads/shows:/downloads/shows:rw
