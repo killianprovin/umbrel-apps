@@ -1,5 +1,6 @@
 name: Check and update the store
 on:
+  pull_request:
   push:
     branches: [main]
   schedule:
@@ -11,14 +12,13 @@ permissions:
 
 jobs:
   check:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - if: github.event_name != 'push'
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'push'
         run: python3 scripts/update.py
       - run: |
           python3 -m unittest discover -s tests -v
@@ -26,7 +26,7 @@ jobs:
       - id: changes
         run: |
           if ! git diff --quiet; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
-      - if: github.event_name == 'push' || steps.changes.outputs.changed == 'true'
+      - if: github.event_name == 'pull_request' || github.event_name == 'push' || steps.changes.outputs.changed == 'true'
         run: |
           test -c /dev/net/tun || sudo modprobe tun
           bash tests/docker.sh
@@ -38,7 +38,7 @@ jobs:
 
   publish:
     needs: check
-    if: needs.check.outputs.changed == 'true' && github.event_name != 'push'
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.changed == 'true' && github.event_name != 'push'
     permissions:
       contents: write
     runs-on: ubuntu-latest
