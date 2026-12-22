@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from scripts.update import APPS, IMAGES, ROOT, digest, pin, update, upstream
+from update import APPS, IMAGES, ROOT, digest, pin, update, upstream
 
 
 def image(name, version, char="a"):
@@ -63,7 +63,7 @@ class Updates(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.sample("lapse", lapse=bad)
 
-    @patch("scripts.update.subprocess.check_output")
+    @patch("update.subprocess.check_output")
     def test_registry(self, inspect):
         def index(*arches):
             entries = [{"platform": {"os": "linux", "architecture": arch}} for arch in arches]
@@ -74,8 +74,8 @@ class Updates(unittest.TestCase):
         inspect.return_value = index("amd64", "arm64", "unknown")
         self.assertEqual(digest("test"), "sha256:" + hashlib.sha256(inspect.return_value).hexdigest())
 
-    @patch("scripts.update.urlopen")
-    @patch("scripts.update.digest")
+    @patch("update.urlopen")
+    @patch("update.digest")
     def test_sources(self, checksum, fetch):
         body = fetch.return_value.__enter__.return_value
         checksum.return_value = "sha256:" + "a" * 64

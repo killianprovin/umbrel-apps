@@ -2,15 +2,13 @@
 
 # LAPSE
 
-LAPSE recale les sous-titres externes en s’appuyant sur une piste intégrée ou sur les voix. Il fonctionne seul. Si tu utilises Bazarr, laisse-lui la recherche et le téléchargement.
+LAPSE synchronise les sous-titres externes avec les dialogues d’un film ou d’un épisode. Il utilise une piste intégrée à la vidéo ou analyse la bande-son.
+
+<img src="guide.svg" width="600" alt="Exemple de décalage de 800 millisecondes avant et après correction.">
 
 ## Installation
 
-1. Si Bazarr synchronise déjà les sous-titres, désactive la synchronisation automatique dans **Settings → Subtitles → Processing → Audio Synchronization**.
-2. Dans Umbrel, sélectionne les deux dossiers qui contiennent tes films et tes séries. Ils peuvent porter n’importe quel nom. LAPSE a besoin d’y écrire pour corriger les sous-titres.
-3. Ouvre **Library**. Le premier scan démarre automatiquement. Sur un disque mécanique, évite de lancer en même temps la génération de vignettes de Jellyfin.
-
-Exemple pour deux langues dans un même dossier.
+Le choix des dossiers **Films** et **Séries** se fait dans Umbrel. LAPSE a besoin d’un accès en écriture pour corriger les sous-titres et conserver les originaux. Les fichiers d’une même vidéo partagent le même nom de base.
 
 ```text
 Film (2024).mkv
@@ -18,17 +16,20 @@ Film (2024).fr.srt
 Film (2024).en.srt
 ```
 
-## Au quotidien
+**Avec Bazarr** · Bazarr peut continuer à télécharger les sous-titres. Pour éviter deux corrections successives, la synchronisation automatique de Bazarr doit être désactivée avant l’installation de LAPSE, dans **Settings → Subtitles → Processing → Audio Synchronization**.
 
-LAPSE surveille les nouveaux fichiers et revérifie les dossiers toutes les six heures. Il ignore les petits décalages constants sous 80 ms. Tes choix dans **Settings** restent prioritaires.
+## Bibliothèque
 
-| Dans Library | Que faire |
+L’analyse démarre à l’installation. LAPSE surveille ensuite les nouveaux fichiers et vérifie les dossiers toutes les six heures. La première analyse peut solliciter le disque pendant plusieurs heures.
+
+| Dans Library | Fonction |
 | --- | --- |
-| **Synced** | La piste a été corrigée ou était déjà calée. |
-| **Unsure** | L’original est conservé. Vérifie le titre, la durée et le montage avant de remplacer la piste. |
-| **Undo selected** | Restaure l’original à partir du fichier `.bak` adjacent. |
-| **Sync selected again** | Réessaie uniquement les pistes sélectionnées, par exemple après une mise à jour du moteur. |
+| **Synced** | Sous-titre corrigé ou déjà synchronisé. |
+| **Unsure** | Résultat incertain. Le fichier reste intact. |
+| **Undo selected** | Restauration de l’original à partir du fichier `.bak` situé à côté du sous-titre. |
+| **Scan now** | Recherche des changements dans les dossiers. |
+| **Sync selected again** | Nouvelle analyse de la sélection. |
 
-**Scan now** recherche les changements. **Sync everything again** relance toute la bibliothèque. L’historique est conservé dans les données de l’app. Les originaux restent avec les médias.
+Les réglages enregistrés dans **Settings** sont prioritaires. Par défaut, LAPSE ignore les décalages constants inférieurs à 80 ms.
 
-[Documentation du projet](https://github.com/Schwponaco-org/lapse/blob/main/docs/docker.md) · [Versions](https://github.com/Schwponaco-org/lapse/releases)
+[Documentation](https://github.com/Schwponaco-org/lapse/blob/main/docs/docker.md) · [Versions](https://github.com/Schwponaco-org/lapse/releases)

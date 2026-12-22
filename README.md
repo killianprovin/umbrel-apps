@@ -1,26 +1,28 @@
-# Provin pour Umbrel
+# Provin
 
-Deux applications indépendantes pour une médiathèque sur umbrelOS.
+Store communautaire pour Umbrel.
 
-| | Application | Usage |
-| --- | --- | --- |
-| <img src="provin-lapse/icon.svg" width="42" alt=""> | [**LAPSE**](provin-lapse/) | Recaler les sous-titres existants et les nouveaux arrivants. |
-| <img src="provin-transmission/icon.svg" width="42" alt=""> | [**Transmission Tailscale**](provin-transmission/) | Réserver une sortie Mullvad à Transmission en gardant les autres apps sur leur connexion habituelle. |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./provin-lapse/"><img src="./provin-lapse/icon.svg" width="72" alt=""><br><strong>LAPSE</strong></a>
+      <p>Synchronisation automatique des sous-titres.</p>
+    </td>
+    <td align="center" width="50%">
+      <a href="./provin-transmission/"><img src="./provin-transmission/icon.svg" width="72" alt=""><br><strong>Transmission Tailscale</strong></a>
+      <p>Client BitTorrent avec VPN Mullvad via Tailscale.</p>
+    </td>
+  </tr>
+</table>
 
-## Ajouter le store
+## Installation
 
-Dans **App Store → ⋯ → Stores communautaires**, ajoute cette adresse.
+Dans Umbrel, le menu **App Store → ⋯ → Stores communautaires** permet d’enregistrer le store avec son adresse GitHub.
 
 ```text
 https://github.com/killianprovin/umbrel-apps
 ```
 
-Ouvre **Provin** et installe l’application de ton choix. [LAPSE](provin-lapse/) démarre dès l’installation. [Transmission Tailscale](provin-transmission/) demande une activation initiale avec l’option Mullvad de Tailscale.
+Les deux applications s’installent indépendamment. Les mises à jour sont publiées automatiquement après validation et s’installent depuis l’App Store.
 
-## Mises à jour
-
-[GitHub Actions](https://github.com/killianprovin/umbrel-apps/actions/workflows/store.yml) vérifie les versions chaque jour et publie les mises à jour compatibles après les tests. Les images sont fixées par empreinte SHA-256.
-
-Dans Umbrel, ouvre **App Store → Mises à jour** pour choisir quand redémarrer l’application. Aucun script à installer sur le serveur.
-
-[Signaler un problème](https://github.com/killianprovin/umbrel-apps/issues) · [Maintenance du store](.github/MAINTENANCE.md)
+[Assistance](https://github.com/killianprovin/umbrel-apps/issues) · [Maintenance](.github/MAINTENANCE.md)

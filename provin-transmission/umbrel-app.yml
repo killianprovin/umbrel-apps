@@ -5,7 +5,7 @@ storage:
 folderAccess:
   - id: umbrel-downloads
     name: Téléchargements
-    note: Ce dossier apparaît sous /downloads. Pour partager les fichiers avec Sonarr ou Radarr, sélectionne le même dossier dans chaque app.
+    note: Dossier accessible sous /downloads, à partager avec les éventuels gestionnaires de médias.
     mounts:
       - service: server
         targetPath: /downloads
@@ -13,18 +13,18 @@ folderAccess:
 environment:
   - name: MULLVAD_EXIT_ID
     services: [vpn]
-    note: Identifiant stable de la sortie Mullvad. Laisse ce champ vide pour la première connexion à Tailscale. Suis ensuite le guide d’activation avant d’ouvrir Transmission.
+    note: Identifiant de la sortie Mullvad. Ce champ reste vide jusqu’à la première connexion à Tailscale.
 category: networking
 name: Transmission Tailscale
 version: "4.1.5"
-tagline: Une sortie Mullvad réservée à Transmission
+tagline: Client BitTorrent avec VPN Mullvad via Tailscale
 icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/icon.svg
 description: |-
-  Transmission télécharge via un appareil Tailscale dédié. Les autres applications gardent leur connexion habituelle. Si le tunnel tombe, le trafic sortant de Transmission est bloqué.
+  Transmission télécharge et partage des fichiers via une connexion VPN dédiée. Si le tunnel se coupe, les transferts s’interrompent. Les autres applications gardent leur connexion habituelle.
 
-  La première installation demande un accès au terminal Umbrel et une place dans l’option Mullvad de Tailscale. Ouvre le guide d’activation via le lien du site. L’interface de Transmission attend la validation du VPN.
+  La première connexion nécessite l’option Mullvad de Tailscale et un accès au terminal de l’application. L’interface de Transmission devient disponible une fois le VPN configuré.
 
-  Dans Sonarr, Radarr ou Cleanuparr, choisis l’hôte provin-transmission_vpn_1 et le port 9091 avec les identifiants de cette application.
+  [Guide de première connexion](https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission)
 developer: killianprovin
 website: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
 repo: https://github.com/killianprovin/umbrel-apps
@@ -35,11 +35,12 @@ port: 9098
 path: /transmission/web/
 gallery:
   - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/guide.svg
-releaseNotes: "Le numéro du paquet suit désormais Transmission 4.1.5. Tailscale reste en version 1.106.6. Le dossier de téléchargements, les transferts et la connexion VPN sont conservés."
+releaseNotes: "La version du paquet suit désormais celle de Transmission. Cette mise à jour conserve Transmission 4.1.5 et Tailscale 1.106.6. Le terminal de l’application donne directement accès au service VPN."
 dependencies: []
 implements:
   - transmission
 permissions:
   - STORAGE_DOWNLOADS
+defaultShell: vpn
 defaultUsername: transmission
 deterministicPassword: true

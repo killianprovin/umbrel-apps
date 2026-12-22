@@ -2,54 +2,48 @@
 
 # Transmission Tailscale
 
-Transmission dispose de son propre appareil Tailscale et d’une sortie Mullvad. Les autres applications gardent leurs routes habituelles. L’app Tailscale d’Umbrel est facultative.
+Transmission utilise une sortie VPN Mullvad via Tailscale. Les autres applications gardent leur connexion habituelle.
 
-## Première installation
+<img src="guide.svg" width="600" alt="Transmission passe par Mullvad. En cas de coupure du tunnel, les transferts sont bloqués.">
 
-Il faut une place disponible dans [l’option Mullvad de Tailscale](https://tailscale.com/docs/features/exit-nodes/mullvad-exit-nodes) et un accès au terminal Umbrel. Une installation déjà connectée conserve son identité lors d’une mise à jour.
+## Première connexion
 
-1. Installe l’app. Choisis le dossier de téléchargements partagé avec Sonarr ou Radarr. Laisse `MULLVAD_EXIT_ID` vide. L’interface de Transmission sera disponible après activation.
-2. Dans le terminal Umbrel, lance la commande suivante et ouvre le lien privé qu’elle affiche pour connecter le nouvel appareil.
+L’installation nécessite une place disponible dans [l’option Mullvad de Tailscale](https://tailscale.com/docs/features/exit-nodes/mullvad-exit-nodes). Transmission dispose de sa propre identité Tailscale et fonctionne indépendamment de l’app Tailscale d’Umbrel.
 
-```bash
-sudo docker exec -it provin-transmission_vpn_1 tailscale up \
-  --hostname=transmission-vpn --accept-routes=false --accept-dns=false --shields-up
-```
+1. À l’installation, sélectionner le dossier de téléchargements et laisser le champ `MULLVAD_EXIT_ID` vide. L’interface de Transmission sera disponible une fois la connexion établie.
+2. Dans **Réglages → Terminal → Transmission Tailscale**, lancer la commande suivante et ouvrir le lien de connexion affiché.
 
-3. Dans [Tailscale → Mullvad](https://console.tailscale.com/admin/settings/general/mullvad), attribue une place à ce nouvel appareil. Liste ensuite les sorties disponibles.
+   ```sh
+   tailscale up --hostname=transmission-vpn --accept-routes=false --accept-dns=false --shields-up
+   ```
 
-```bash
-sudo docker exec provin-transmission_vpn_1 tailscale status --json |
-  jq -r '.Peer[] | select(.ExitNodeOption and
-    ((.DNSName // "") | rtrimstr(".") | endswith(".mullvad.ts.net")))
-    | [.DNSName, .ID] | @tsv' | sort
-```
+3. Dans [Tailscale → Mullvad](https://console.tailscale.com/admin/settings/general/mullvad), attribuer une place au nouvel appareil. Les sorties disponibles apparaissent dans le terminal de l’application avec cette commande.
 
-4. Copie l’identifiant de la **deuxième colonne** dans `MULLVAD_EXIT_ID` dans les réglages avancés de l’app. Applique et redémarre l’app.
-5. Ouvre Transmission dans Umbrel avec le compte `transmission` et le mot de passe affiché par Umbrel. Avant le premier téléchargement, vérifie que la sortie est en ligne et que Mullvad confirme la connexion.
+   ```sh
+   tailscale exit-node list
+   ```
 
-```bash
-sudo docker exec provin-transmission_vpn_1 tailscale status --json | jq .ExitNodeStatus
-sudo docker exec provin-transmission_server_1 curl -4fsS --max-time 10 https://am.i.mullvad.net/connected
-```
+4. Choisir une sortie dont le nom se termine par `.mullvad.ts.net`. Dans la commande suivante, remplacer `IP` par son adresse dans la première colonne.
 
-## Sonarr, Radarr et Cleanuparr
+   ```sh
+   tailscale whois IP
+   ```
 
-Si Umbrel demande un client, choisis **Transmission Tailscale**. Vérifie ensuite ces valeurs dans chaque application et teste la connexion.
+5. Reporter la valeur **Machine → ID** dans le champ `MULLVAD_EXIT_ID` des réglages avancés de l’app dans Umbrel. Appliquer et redémarrer l’application.
+
+La connexion à Transmission se fait avec le compte `transmission` et le mot de passe affiché par Umbrel. L’identité Tailscale est conservée lors des mises à jour.
+
+## Intégration facultative
+
+Sonarr, Radarr et Cleanuparr peuvent se connecter à Transmission sur le réseau interne d’Umbrel.
 
 | Réglage | Valeur |
 | --- | --- |
 | Hôte | `provin-transmission_vpn_1` |
-| Port RPC | `9091`, HTTP sur le réseau Docker privé |
+| Port RPC | `9091` (HTTP) |
 | Compte | `transmission` et mot de passe de l’app |
-| Dossier | `/downloads`, associé au même dossier physique |
+| Dossier | `/downloads`, associé au même dossier physique dans chaque application |
 
-Le port `9098` sert à l’interface Umbrel. Aucune redirection de port sur le routeur n’est nécessaire.
+Le port `9098` sert à l’interface Umbrel. La file d’un autre client n’est pas importée automatiquement. Avant de réutiliser son dossier, une sauvegarde et l’arrêt de l’ancien client évitent les écritures concurrentes.
 
-**Migration depuis un autre client** — Sauvegarde son état et mets les transferts en pause. Arrête l’ancien client avant de réutiliser ses fichiers. La file n’est pas importée automatiquement. Désactive l’ancien client dans les applications connectées après validation.
-
-## Si l’interface ne répond pas
-
-Vérifie l’appareil, sa licence et l’identifiant de sortie avec les commandes de l’étape 5. Tant que Mullvad ne confirme pas la sortie, le client attend. Si le tunnel tombe, le pare-feu du conteneur bloque les connexions directes du client.
-
-[Isolation et test de coupure](../.github/MAINTENANCE.md) · [Documentation de Transmission](https://transmissionbt.com/)
+[Vérification de la connexion](../.github/MAINTENANCE.md#vérifier-la-sortie) · [Projet Transmission](https://transmissionbt.com/)

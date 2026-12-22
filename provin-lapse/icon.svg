@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="29" fill="#121d30"/>
-  <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 53h10l9-18 13 40 14-54 14 48 10-32 9 16h13" stroke="#52dbc7"/>
-    <path d="M27 89h18m13 0h43M34 104h38m13 0h9" stroke="#fff"/>
+  <title>LAPSE</title>
+  <rect width="128" height="128" rx="29" fill="#405874"/>
+  <g fill="none" stroke="#faf9f5" stroke-linecap="round">
+    <path d="M30 54v17M47 36v45M64 49v24M81 27v54M98 42v29" stroke-width="11"/>
+    <path d="M25 100h16m16 0h46" stroke-width="10"/>
   </g>
 </svg>

@@ -24,22 +24,22 @@ jobs:
         id: plan
         run: |
           case "$GITHUB_EVENT_NAME" in
-            schedule|workflow_dispatch) python3 scripts/update.py ;;
-            *) python3 scripts/update.py --dry-run ;;
+            schedule|workflow_dispatch) python3 .github/update.py ;;
+            *) python3 .github/update.py --dry-run ;;
           esac
           if ! git diff --quiet; then
             echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           fi
       - name: Test packaging and startup scripts
         run: |
-          python3 -m unittest discover -s tests -v
-          bash tests/hooks.sh
+          PYTHONPATH=.github python3 -m unittest discover -s .github/tests -v
+          bash .github/tests/hooks.sh
       - name: Test both apps in isolated Docker networks
         if: github.event_name != 'schedule' || steps.plan.outputs.digest != ''
         run: |
-          bash tests/lapse.sh
+          bash .github/tests/lapse.sh
           test -c /dev/net/tun || sudo modprobe tun
-          bash tests/docker.sh
+          bash .github/tests/docker.sh
 
   publish:
     needs: check
@@ -54,7 +54,7 @@ jobs:
         env:
           TESTED: ${{ needs.check.outputs.digest }}
         run: |
-          python3 scripts/update.py
+          python3 .github/update.py
           git add provin-{lapse,transmission}/{docker-compose,umbrel-app}.yml
           test "$(git diff --cached | sha256sum | cut -d' ' -f1)" = "$TESTED"
           git config user.name "github-actions[bot]"
