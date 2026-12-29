@@ -2,10 +2,13 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
+import time
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 UMBREL = "https://raw.githubusercontent.com/getumbrel/umbrel-apps/master"
@@ -41,10 +44,36 @@ def digest(ref):
     return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
+def latest_release():
+    request = Request(RELEASE)
+    if token := os.getenv("GITHUB_TOKEN"):
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=20) as response:
+                return json.load(response)
+        except HTTPError as error:
+            remaining = error.headers.get("X-RateLimit-Remaining")
+            reset = error.headers.get("X-RateLimit-Reset")
+            retry = error.headers.get("Retry-After")
+            print(f"GitHub API {error.code}, remaining={remaining}, reset={reset}, retry-after={retry}", flush=True)
+            limited = error.code == 429 or (error.code == 403 and (remaining == "0" or retry))
+            if attempt or not (limited or error.code in (500, 502, 503, 504)):
+                raise
+            delay = int(retry or 1)
+            if remaining == "0" and reset:
+                delay = max(delay, int(reset) - int(time.time()) + 1)
+            elif limited and not retry:
+                delay = 60
+            if delay > 60:
+                raise
+            time.sleep(delay)
+
+
 def upstream(name):
     if name == "lapse":
-        with urlopen(RELEASE, timeout=20) as response:
-            release = json.load(response)
+        release = latest_release()
         tag = release["tag_name"]
         if release["draft"] or release["prerelease"] or not re.fullmatch("v" + VERSION, tag):
             raise ValueError("Expected a stable LAPSE release")
