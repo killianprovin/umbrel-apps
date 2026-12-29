@@ -1,10 +1,11 @@
 import hashlib
 import json
 import unittest
-from unittest.mock import patch
+from io import BytesIO
+from unittest.mock import call, patch
 from urllib.error import HTTPError
 
-from update import APPS, IMAGES, ROOT, digest, latest_release, pin, update, upstream
+from update import APPS, IMAGES, ROOT, digest, latest_release, main, pin, update, upstream
 
 
 def image(name, version, char="a"):
@@ -41,20 +42,43 @@ class Updates(unittest.TestCase):
 
     def test_lapse(self):
         _, manifest = self.sample("lapse", lapse=image("lapse", "2.4.0"))
-        self.assertEqual(manifest, 'version: "2.4.0"\nreleaseNotes: "LAPSE 2.4.0"\n')
+        self.assertEqual(manifest, 'version: "2.4.0"\nreleaseNotes: "Updated LAPSE from 2.3.4 to '
+                         '[2.4.0](https://github.com/Schwponaco-org/lapse/releases/tag/v2.4.0)."\n')
 
     def test_vpn_or_reviewed_rebuild(self):
         for key in ("transmission", "tailscale"):
             _, manifest = self.sample("transmission", **{key: image(key, "2.3.4", "b")})
             self.assertIn('version: "2.3.4-patch.1"', manifest)
+            self.assertIn(f"Refreshed the {key.title()} image", manifest)
         compose, manifest = self.sample("transmission", tailscale=image("tailscale", "2.4.0"))
         candidates = dict(transmission=image("transmission", "2.3.4"), tailscale=image("tailscale", "2.4.1"))
         compose, manifest = update("transmission", compose, manifest, candidates)
         self.assertIn('version: "2.3.4-patch.2"', manifest)
+        self.assertIn("Transmission remains at 2.3.4.", manifest)
+        self.assertIn("https://github.com/tailscale/tailscale/releases/tag/v2.4.1", manifest)
         candidates["transmission"] = image("transmission", "2.3.5")
         _, manifest = update("transmission", compose, manifest, candidates)
         self.assertIn('version: "2.3.5"', manifest)
-        self.assertIn("Transmission 2.3.5 · Tailscale 2.4.1", manifest)
+        self.assertIn("https://github.com/transmission/transmission/releases/tag/2.3.5", manifest)
+        self.assertIn("Tailscale remains at 2.4.1.", manifest)
+
+    @patch("pathlib.Path.write_text")
+    @patch("update.upstream")
+    def test_select_app(self, source, write):
+        def candidate(name):
+            app = "lapse" if name == "lapse" else "transmission"
+            compose = (ROOT / f"provin-{app}/docker-compose.yml").read_text()
+            return image(name, pin(compose, name)[1].split(".")[0] + ".9999.1")
+
+        source.side_effect = candidate
+        for app, names in APPS.items():
+            main(["--dry-run", "--app", app])
+            self.assertEqual(source.call_args_list, [call(name) for name in names])
+            source.reset_mock()
+        write.assert_not_called()
+        main([])
+        self.assertEqual(source.call_args_list, [call(name) for name in IMAGES])
+        self.assertEqual(write.call_count, 4)
 
     def test_unsafe_changes(self):
         ref = image("lapse", "2.3.5")
@@ -79,13 +103,38 @@ class Updates(unittest.TestCase):
     @patch("update.time.sleep")
     @patch("update.urlopen")
     def test_rate_limit(self, fetch, sleep):
-        error = HTTPError("https://api.github.com", 403, "rate limit", {"Retry-After": "5"}, None)
-        fetch.side_effect = [error, error]
+        fetch.side_effect = [HTTPError("url", 403, "Forbidden", {"Retry-After": "5"}, None) for _ in range(2)]
         with self.assertRaises(HTTPError):
             latest_release()
         sleep.assert_called_once_with(5)
         self.assertEqual(fetch.call_count, 2)
         self.assertEqual(fetch.call_args.args[0].get_header("Authorization"), "Bearer test")
+
+    @patch("update.time.sleep")
+    @patch("update.urlopen")
+    def test_forbidden(self, fetch, sleep):
+        for headers in ({}, {"Retry-After": "61"}):
+            fetch.side_effect = HTTPError("url", 403, "Forbidden", headers, None)
+            with self.assertRaises(HTTPError):
+                latest_release()
+        sleep.assert_not_called()
+        error = HTTPError("url", 403, "Forbidden", {}, BytesIO(b"secondary rate limit"))
+        fetch.side_effect = [error, BytesIO(b"{}")]
+        self.assertEqual(latest_release(), {})
+        self.assertTrue(error.closed)
+        sleep.assert_called_once_with(60)
+
+    @patch.dict("os.environ", GITHUB_TOKEN="test")
+    @patch("update.time.sleep")
+    @patch("update.urlopen")
+    @patch("update.digest")
+    def test_umbrel_retry(self, checksum, fetch, sleep):
+        ref = image("tailscale", "2.4.0")
+        checksum.return_value = ref.split("@")[1]
+        fetch.side_effect = [TimeoutError(), BytesIO(f"image: {ref}".encode())]
+        self.assertEqual(upstream("tailscale"), ref)
+        sleep.assert_called_once_with(1)
+        self.assertIsNone(fetch.call_args.args[0].get_header("Authorization"))
 
     @patch("update.urlopen")
     @patch("update.digest")

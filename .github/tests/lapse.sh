@@ -24,27 +24,42 @@ cleanup() {
 }
 trap cleanup EXIT
 dc config -q
-dc up -d server
-for attempt in {1..30}; do
-  if dc exec -T server python3 /app/healthcheck.py 2>/dev/null; then break; fi
-  sleep 1
-done
+start() {
+  dc up -d --force-recreate server
+  for attempt in {1..30}; do
+    if dc exec -T server python3 /app/healthcheck.py; then return; fi
+    sleep 1
+  done
+  echo "LAPSE health check failed" >&2
+  return 1
+}
 
-dc exec -T --user 1000:1000 server python3 - <<'PY'
+# Save an actual library preference, then recreate the container with the same data.
+for interval in 21600 3600; do
+  start
+  dc exec -T --user 1000:1000 server python3 - "$interval" <<'PY'
 import json
-import os
+import sys
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
-with urlopen("http://127.0.0.1:8080/api/state", timeout=5) as response:
+api = "http://127.0.0.1:8080/api/"
+with urlopen(api + "state", timeout=5) as response:
     state = json.load(response)
 assert set(state["roots"]) == {"/downloads/shows", "/downloads/movies"}
-assert state["interval"] == 21600 and not state["paused"]
+assert state["interval"] == int(sys.argv[1]) and not state["paused"]
 engine = state["engine"]
 assert engine["strict"] and not engine["force"] and not engine["no_backup"]
 assert Path("/data/lapse.db").is_file()
 for root in state["roots"]:
-    assert os.access(root, os.W_OK)
-print("LAPSE ready, strict mode and backups enabled")
+    probe = Path(root) / ".write-test"
+    probe.touch(exist_ok=False)
+    probe.unlink()
+if state["interval"] == 21600:
+    request = Request(api + "interval", b'{"seconds":3600}', {"Content-Type": "application/json"})
+    with urlopen(request, timeout=5) as response:
+        assert response.status == 200
 PY
+done
 test -f "$APP_DATA_DIR/data/lapse.db"
+echo "LAPSE ready, writable libraries and persisted scan interval verified."
