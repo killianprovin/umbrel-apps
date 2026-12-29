@@ -27,7 +27,7 @@ Les vérifications des sources et des conteneurs nécessitent Docker Compose, Bu
 ```bash
 python3 .github/update.py --dry-run
 bash .github/tests/lapse.sh
-bash .github/tests/docker.sh
+bash .github/tests/transmission.sh
 ```
 
 Les tests démarrent LAPSE avec deux dossiers temporaires. Pour Transmission, ils vérifient le RPC, le filtrage avant et après perte du tunnel, puis le démarrage de Tailscale. Le tunnel et la réponse Mullvad sont simulés. Le test en ligne demande un compte.

@@ -11,56 +11,64 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    outputs:
-      digest: ${{ steps.plan.outputs.digest }}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check upstream releases and image indexes
-        id: plan
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          case "$GITHUB_EVENT_NAME" in
-            schedule|workflow_dispatch) python3 .github/update.py ;;
-            *) python3 .github/update.py --dry-run ;;
-          esac
-          if ! git diff --quiet; then
-            echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          fi
       - name: Test packaging and startup scripts
         run: |
           PYTHONPATH=.github python3 -m unittest discover -s .github/tests -v
           bash .github/tests/hooks.sh
-      - name: Test both apps in isolated Docker networks
-        if: github.event_name != 'schedule' || steps.plan.outputs.digest != ''
-        run: |
-          bash .github/tests/lapse.sh
-          test -c /dev/net/tun || sudo modprobe tun
-          bash .github/tests/docker.sh
+
+  lapse:
+    uses: ./.github/workflows/check-app.yml
+    with:
+      app: lapse
+
+  transmission:
+    uses: ./.github/workflows/check-app.yml
+    with:
+      app: transmission
 
   publish:
-    needs: check
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.check.outputs.digest != ''
+    needs: [test, lapse, transmission]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      needs.test.result == 'success' &&
+      ((needs.lapse.result == 'success' && needs.lapse.outputs.digest != '') ||
+       (needs.transmission.result == 'success' && needs.transmission.outputs.digest != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Publish only the tested changes
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish only independently verified changes
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TESTED: ${{ needs.check.outputs.digest }}
+          LAPSE: ${{ needs.lapse.result == 'success' && needs.lapse.outputs.digest || '' }}
+          TRANSMISSION: ${{ needs.transmission.result == 'success' && needs.transmission.outputs.digest || '' }}
         run: |
-          python3 .github/update.py
-          git add provin-{lapse,transmission}/{docker-compose,umbrel-app}.yml
-          test "$(git diff --cached | sha256sum | cut -d' ' -f1)" = "$TESTED"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update verified Provin app images and versions"
-          git push origin HEAD:main
+          failed=0
+          for app in lapse transmission; do
+            key=${app^^}
+            [ -n "${!key}" ] || continue
+            if python3 .github/update.py --app "$app" &&
+               [ "$(git diff -- "provin-$app" | sha256sum | cut -d' ' -f1)" = "${!key}" ]; then
+              git add "provin-$app"/{docker-compose,umbrel-app}.yml
+            else
+              echo "::error::Could not reproduce the tested $app update"
+              failed=1
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update verified Provin app images and versions"
+            git push origin HEAD:main
+          fi
+          exit "$failed"

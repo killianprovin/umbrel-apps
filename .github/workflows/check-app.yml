@@ -1,0 +1,62 @@
+name: Check app
+on:
+  workflow_call:
+    inputs:
+      app:
+        required: true
+        type: string
+    outputs:
+      digest:
+        value: ${{ jobs.amd64.outputs.digest }}
+
+permissions:
+  contents: read
+
+env:
+  APP: ${{ inputs.app }}
+
+jobs:
+  amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
+      patch: ${{ steps.plan.outputs.patch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check upstream releases and image indexes
+        id: plan
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/update.py --app "$APP"
+          if ! git diff --quiet; then
+            echo "digest=$(git diff | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+            echo "patch=$(git diff | base64 -w0)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test pinned images on amd64
+        if: github.event_name != 'schedule' || steps.plan.outputs.digest != ''
+        run: bash ".github/tests/$APP.sh"
+
+  arm64:
+    needs: amd64
+    if: github.event_name != 'schedule' || needs.amd64.outputs.digest != ''
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the same images on arm64
+        env:
+          PATCH: ${{ needs.amd64.outputs.patch }}
+          DIGEST: ${{ needs.amd64.outputs.digest }}
+        run: |
+          if [ -n "$DIGEST" ]; then
+            echo "$PATCH" | base64 -d | git apply
+            test "$(git diff | sha256sum | cut -d' ' -f1)" = "$DIGEST"
+          fi
+          bash ".github/tests/$APP.sh"
