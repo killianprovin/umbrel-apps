@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Start isolated demo containers
         run: |
-          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.58.2 sharp@0.34.5
           docker network create --internal preview
           docker run -d --name lapse --network preview --tmpfs /movies -e MEDIA_ROOT=/movies -e SCAN_INTERVAL=21600 -e STRICT=1 \
             "$(awk '/image: ghcr.io/ {print $2}' provin-lapse/docker-compose.yml)"
@@ -37,21 +37,25 @@ jobs:
                       (p+'.mkv', p+'.en.srt', [450,200,1250,-500,0,-250,150,800][i], 2.8 if i==5 else 11.6+i*1.7, 'lowconf' if i==5 else 'done'))
           PY
           python3 - <<'PY'
-          import base64, json, os, urllib.request as web, urllib.error
+          import base64, hashlib, subprocess, json, os, urllib.request as web, urllib.error
           url='http://'+os.environ['client']+':9091/transmission/rpc'
           try: web.urlopen(url, b'{}')
           except urllib.error.HTTPError as error:
               assert error.code == 409, error
               session=error.headers['X-Transmission-Session-Id']
+          subprocess.run(['docker','exec','client','mkdir','-p','/tmp/downloads'],check=True)
           for i, name in enumerate(['Debian 13.0 amd64 netinst.iso', 'Fedora Workstation Live.iso', 'openSUSE Tumbleweed x86_64.iso', 'Ubuntu Desktop 26.04.iso','Alpine Linux Standard.iso','Arch Linux x86_64.iso','FreeBSD 15.0 Release.iso','Linux Mint Cinnamon.iso']):
-              # Only metadata. Use placeholder piece hashes, with no trackers or peers.
+              # Sparse zero-filled samples on a Docker internal network. No trackers or peers.
               size=[702,2560,4394,5950,245,1200,4020,3012][i]
-              pieces=bytes([i+1])*20*size
+              complete=[525,866,138,0,245,1200,752,0][i]
+              pieces=hashlib.sha1(bytes(1048576)).digest()*complete+bytes([i+1])*20*(size-complete)
+              subprocess.run(['docker','exec','client','truncate','-s',str(1048576*size),'/tmp/downloads/'+name],check=True)
               info=f'd4:infod6:lengthi{size*1048576}e4:name{len(name)}:{name}12:piece lengthi1048576e6:pieces{len(pieces)}:'.encode()+pieces+b'ee'
-              data=json.dumps({'method':'torrent-add','arguments':{'metainfo':base64.b64encode(info).decode(),'paused':True}}).encode()
+              data=json.dumps({'method':'torrent-add','arguments':{'metainfo':base64.b64encode(info).decode(),'paused':i in (3,7)}}).encode()
               out=json.load(web.urlopen(web.Request(url,data,{'X-Transmission-Session-Id':session,'Content-Type':'application/json'})))
               assert out['result']=='success', out
           PY
+          sleep 12
       - name: Capture the real web interfaces in Chromium
         run: |
           mkdir previews
@@ -64,14 +68,14 @@ jobs:
               ['lapse','http://'+process.env.lapse+':8080','Night Train'],
               ['transmission','http://'+process.env.client+':9091/transmission/web/','Fedora Workstation']
             ]){
-              const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:2,locale:'en-US',colorScheme:'light'})
+              const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2,locale:'en-US',colorScheme:'light'})
               await page.route('**/*',route=>route.request().url().startsWith(new URL(url).origin+'/')?route.continue():route.abort())
               await page.goto(url)
               await page.getByText(label,{exact:false}).first().waitFor({timeout:15000})
               await page.evaluate(()=>document.fonts.ready)
-              const cdp=await page.context().newCDPSession(page)
-              const {data}=await cdp.send('Page.captureScreenshot',{format:'webp',quality:92})
-              fs.writeFileSync('previews/'+name+'.webp',Buffer.from(data,'base64'))
+              await page.waitForTimeout(1200)
+              const frame=await page.screenshot({scale:'device'})
+              console.log(await require('sharp')(frame).webp({quality:95}).toFile('previews/'+name+'.webp'))
             }
             await browser.close()
           })().catch(e=>{console.error(e);process.exit(1)})
