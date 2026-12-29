@@ -1,11 +1,13 @@
 manifestVersion: "2.0.0"
 id: provin-transmission
+implements:
+  - transmission
 storage:
   dataRoot: data
 folderAccess:
   - id: umbrel-downloads
-    name: Téléchargements
-    note: Dossier accessible sous /downloads, à partager avec les éventuels gestionnaires de médias.
+    name: Downloads
+    note: Choose the folder to mount at /downloads. Use the same folder in your media managers.
     mounts:
       - service: server
         targetPath: /downloads
@@ -13,34 +15,32 @@ folderAccess:
 environment:
   - name: MULLVAD_EXIT_ID
     services: [vpn]
-    note: Identifiant de la sortie Mullvad. Ce champ reste vide jusqu’à la première connexion à Tailscale.
-category: networking
+    note: Leave blank until you sign in to Tailscale. Then enter the Mullvad exit node's machine ID, not its IP address.
 name: Transmission Tailscale
-version: "4.1.5"
-tagline: Client BitTorrent avec VPN Mullvad via Tailscale
+tagline: Route Transmission through Mullvad with Tailscale
+category: networking
+version: "4.1.5-patch.1"
 icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/icon.svg
 description: |-
-  Transmission télécharge et partage des fichiers via une connexion VPN dédiée. Si le tunnel se coupe, les transferts s’interrompent. Les autres applications gardent leur connexion habituelle.
+  Requires an available device slot on the Tailscale Mullvad add-on and access to the app terminal. Follow the [setup guide](https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission) before opening the web interface.
 
-  La première connexion nécessite l’option Mullvad de Tailscale et un accès au terminal de l’application. L’interface de Transmission devient disponible une fois le VPN configuré.
+  Transmission waits for a verified Mullvad connection before it starts. Firewall rules block direct transfers if the tunnel drops. Other apps keep their usual network route.
 
-  [Guide de première connexion](https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission)
-developer: killianprovin
-website: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
-repo: https://github.com/killianprovin/umbrel-apps
+  This package uses its own Tailscale identity. Configure the download client manually in Sonarr or Radarr.
+developer: Transmission
+website: https://transmissionbt.com/
+repo: https://github.com/transmission/transmission
 support: https://github.com/killianprovin/umbrel-apps/issues
-submitter: killianprovin
-submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
-port: 9098
-path: /transmission/web/
-gallery:
-  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/guide.svg
-releaseNotes: "La version du paquet suit désormais celle de Transmission. Cette mise à jour conserve Transmission 4.1.5 et Tailscale 1.106.6. Le terminal de l’application donne directement accès au service VPN."
 dependencies: []
-implements:
-  - transmission
 permissions:
   - STORAGE_DOWNLOADS
+port: 9098
+path: /transmission/web/
 defaultShell: vpn
 defaultUsername: transmission
 deterministicPassword: true
+gallery:
+  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-transmission/guide.svg
+releaseNotes: "Clarified the download folder and Mullvad exit node settings in English. Transmission 4.1.5, Tailscale 1.106.6 and your saved settings are unchanged."
+submitter: killianprovin
+submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-transmission
