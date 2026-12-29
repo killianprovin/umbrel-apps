@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - name: Check upstream releases and image indexes
         id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           case "$GITHUB_EVENT_NAME" in
             schedule|workflow_dispatch) python3 .github/update.py ;;
@@ -52,6 +54,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Publish only the tested changes
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           TESTED: ${{ needs.check.outputs.digest }}
         run: |
           python3 .github/update.py

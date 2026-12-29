@@ -2,8 +2,9 @@ import hashlib
 import json
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from update import APPS, IMAGES, ROOT, digest, pin, update, upstream
+from update import APPS, IMAGES, ROOT, digest, latest_release, pin, update, upstream
 
 
 def image(name, version, char="a"):
@@ -73,6 +74,18 @@ class Updates(unittest.TestCase):
             digest("test")
         inspect.return_value = index("amd64", "arm64", "unknown")
         self.assertEqual(digest("test"), "sha256:" + hashlib.sha256(inspect.return_value).hexdigest())
+
+    @patch.dict("os.environ", GITHUB_TOKEN="test")
+    @patch("update.time.sleep")
+    @patch("update.urlopen")
+    def test_rate_limit(self, fetch, sleep):
+        error = HTTPError("https://api.github.com", 403, "rate limit", {"Retry-After": "5"}, None)
+        fetch.side_effect = [error, error]
+        with self.assertRaises(HTTPError):
+            latest_release()
+        sleep.assert_called_once_with(5)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(fetch.call_args.args[0].get_header("Authorization"), "Bearer test")
 
     @patch("update.urlopen")
     @patch("update.digest")
