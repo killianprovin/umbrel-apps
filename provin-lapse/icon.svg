@@ -1,8 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <title>LAPSE</title>
-  <rect width="128" height="128" rx="29" fill="#405874"/>
-  <g fill="none" stroke="#faf9f5" stroke-linecap="round">
-    <path d="M30 54v17M47 36v45M64 49v24M81 27v54M98 42v29" stroke-width="11"/>
-    <path d="M25 100h16m16 0h46" stroke-width="10"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">LAPSE</title>
+  <linearGradient id="slate" x2="0.35" y2="1">
+    <stop stop-color="#527595"/>
+    <stop offset="1" stop-color="#2b435e"/>
+  </linearGradient>
+  <rect width="128" height="128" rx="29" fill="url(#slate)"/>
+  <g fill="none" stroke-linecap="round" stroke-width="11">
+    <path d="M28 46v16M46 32v44M64 42v24M82 25v58M100 42v24" stroke="#fffaf4"/>
+    <path d="M27 100h16m19 0h39" stroke="#a8e3ff"/>
   </g>
 </svg>

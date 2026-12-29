@@ -41,6 +41,7 @@ port: 18764
 path: ""
 defaultShell: server
 gallery:
+  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/library.webp
   - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/guide.svg
 releaseNotes: "Updated the folder prompts in English. LAPSE stays at 2.6.1. Upgrading from 2.6.0 enables automatic subtitle edits with backups. Disable automatic audio synchronization in Bazarr first."
 backupIgnore:

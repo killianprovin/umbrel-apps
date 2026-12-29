@@ -1,27 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" font-family="system-ui, sans-serif">
-  <title>Exemple de recalage de sous-titres de 800 millisecondes</title>
-  <rect width="1200" height="750" fill="#33485f"/>
-  <g transform="translate(0 37)">
-    <g fill="#c7dfed" font-size="24" font-weight="600">
-      <text x="70" y="82" letter-spacing="3">LAPSE</text>
-      <text x="1130" y="82" text-anchor="end">Exemple · +800 ms</text>
-    </g>
-    <text x="68" y="156" font-size="52" font-weight="700" fill="#faf9f5">Synchronisation des sous-titres</text>
-    <rect x="70" y="212" width="1060" height="308" rx="26" fill="#263b50"/>
-    <g stroke="#3b4c65" stroke-width="2" stroke-dasharray="6 6">
-      <path d="M288 242v248m160 0V242m160 0v248m160 0V242m160 0v248m160 0V242"/>
-    </g>
-    <g font-size="25" fill="#eef4fd">
-      <text x="108" y="293">Voix</text>
-      <text x="108" y="375">Avant</text>
-      <text x="108" y="457">Après</text>
-    </g>
-    <g id="speech" fill="none" stroke="#c7dfed" stroke-width="6" stroke-linecap="round">
-      <path d="M448 279v12m12-21v30m12-40v50m12-39v28m12-20v12m12-17v22m12-34v46m12-36v26m12-20v14m12-24v34m12-42v50m12-42v34m12-24v14m12-12v10m12-16v22m12-29v36m12-30v24m12-18v12"/>
-    </g>
-    <use href="#speech" x="360"/>
-    <path d="M341 366h162m198 0h162" stroke="#7388ab" stroke-width="42" stroke-linecap="round"/>
-    <path d="M469 448h162m198 0h162" stroke="#c7dfed" stroke-width="42" stroke-linecap="round"/>
-    <text x="70" y="601" font-size="28" fill="#d2e0f2">Le sous-titre apparaît 800 ms plus tard, au début de la réplique.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750"
+     role="img" aria-labelledby="title desc" font-family="Inter, system-ui, sans-serif" fill="#fffaf4">
+  <title id="title">LAPSE subtitle timing</title>
+  <desc id="desc">Two subtitles appear 800 milliseconds too early. LAPSE shifts them to the right to match the start of each line of speech.</desc>
+  <linearGradient id="slate" x2="1" y2="0.7">
+    <stop stop-color="#334d68"/>
+    <stop offset="1" stop-color="#1b2e44"/>
+  </linearGradient>
+  <rect width="1200" height="750" fill="url(#slate)"/>
+  <g fill="#a8e3ff">
+    <path d="M66 79v10M77 71v26M88 77v14M99 67v34M110 77v14M66 111h10m12 0h22" stroke="#a8e3ff" stroke-width="7" stroke-linecap="round"/>
+    <text x="138" y="103" font-size="36" font-weight="600">LAPSE</text>
   </g>
+  <text x="62" y="202" font-size="62" font-weight="700">Match subtitles to speech</text>
+
+  <rect x="64" y="258" width="1072" height="348" rx="28" fill="#102235"/>
+  <g stroke="#385068" stroke-width="2">
+    <path d="M274 292v280m200-280v280m200-280v280m200-280v280m200-280v280" stroke-dasharray="6 8"/>
+    <path d="M104 379h992M104 485h992"/>
+  </g>
+  <g font-size="34" font-weight="600">
+    <text x="104" y="339">Speech</text>
+    <text x="104" y="444">Before</text>
+    <text x="104" y="550">After</text>
+  </g>
+  <g stroke="#a8e3ff" stroke-width="3" stroke-dasharray="7 7">
+    <path d="M434 292v280M834 292v280"/>
+  </g>
+  <g stroke="#e1efff" stroke-width="8" stroke-linecap="round">
+    <path d="M442 321v12m14-25v38m14-29v20m14-40v60m14-50v40m14-28v16m14-22v28m14-35v42m14-50v58m14-41v24m14-18v12m14-22v32m14-39v46m14-32v18m14-15v12"/>
+    <path d="M842 320v14m14-21v28m14-35v42m14-48v54m14-35v16m14-19v22m14-28v34m14-45v56m14-47v38m14-25v12m14-22v32m14-27v22m14-16v10"/>
+  </g>
+  <g fill="#8199b3">
+    <rect x="274" y="408" width="212" height="48" rx="10"/>
+    <rect x="674" y="408" width="184" height="48" rx="10"/>
+  </g>
+  <g fill="#a8e3ff">
+    <rect x="434" y="514" width="212" height="48" rx="10"/>
+    <rect x="834" y="514" width="184" height="48" rx="10"/>
+  </g>
+  <text x="64" y="690" font-size="34">Here, LAPSE delays both subtitles by 800 ms.</text>
 </svg>

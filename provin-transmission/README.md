@@ -44,7 +44,7 @@ sudo docker exec provin-transmission_vpn_1 tailscale status --json |
 
 ## Verify the connection
 
-Open Transmission from Umbrel on port `9098`. Sign in as `transmission` with the password shown by Umbrel. Before adding a torrent, run this in the **umbrelOS host terminal**.
+Open Transmission from Umbrel on port `9098` ([screenshot](./transfers.webp)). Sign in as `transmission` with the password shown by Umbrel. Before adding a torrent, run this in the **umbrelOS host terminal**.
 
 ```sh
 sudo docker exec provin-transmission_server_1 curl -4fsS --noproxy '*' --max-time 10 https://am.i.mullvad.net/connected

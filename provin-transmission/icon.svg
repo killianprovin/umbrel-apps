@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <title>Transmission Tailscale</title>
-  <rect width="128" height="128" rx="29" fill="#a45a46"/>
-  <path fill="#faf9f5" d="M60 18q4-2 8 0 14 8 32 12 6 1 6 8v22c0 26-21 44-38 51q-4 2-8 0C43 104 22 86 22 60V38q0-7 6-8 18-4 32-12Z"/>
-  <path d="M64 38v32M49 56l15 15 15-15M47 86h34" fill="none" stroke="#a45a46" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Transmission Tailscale</title>
+  <linearGradient id="clay" x2="0.35" y2="1">
+    <stop stop-color="#bf7355"/>
+    <stop offset="1" stop-color="#87422f"/>
+  </linearGradient>
+  <rect width="128" height="128" rx="29" fill="url(#clay)"/>
+  <path fill="#fffaf4" d="M60 18q4-2 8 0 14 8 32 12 6 1 6 8v22c0 26-21 44-38 51q-4 2-8 0C43 104 22 86 22 60V38q0-7 6-8 18-4 32-12Z"/>
+  <path d="M64 39v31M48 55l16 16 16-16M47 86h34" fill="none" stroke="#a35038" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -21,7 +21,7 @@ If you use Bazarr, turn off **Enable Automatic Subtitles Audio Synchronization**
    Night Train (2026).fr.srt
    ```
 
-3. Open LAPSE in Umbrel and check **Library**. The first scan can take hours on a large library.
+3. Open LAPSE in Umbrel and check **Library** ([screenshot](./library.webp)). The first scan can take hours on a large library.
 
 <img src="guide.svg" width="600" alt="Moving two early subtitles 800 milliseconds later aligns them with the start of each line of dialogue.">
 
