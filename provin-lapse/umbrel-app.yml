@@ -4,43 +4,46 @@ storage:
   dataRoot: data
 folderAccess:
   - id: movies
-    name: Films
-    note: Dossier des films. LAPSE y enregistre les sous-titres corrigés et leurs sauvegardes.
+    name: Movies
+    note: Choose a writable movie folder. LAPSE saves corrected subtitles and backups alongside each video.
     mounts:
       - service: server
         targetPath: /downloads/movies
         readOnly: false
   - id: shows
-    name: Séries
-    note: Dossier des séries. LAPSE y enregistre les sous-titres corrigés et leurs sauvegardes.
+    name: TV shows
+    note: Choose a writable TV folder. LAPSE saves corrected subtitles and backups alongside each episode.
     mounts:
       - service: server
         targetPath: /downloads/shows
         readOnly: false
-category: media
 name: LAPSE
-version: "2.6.1"
-tagline: Synchronisation automatique des sous-titres
+tagline: Keep subtitles in sync with dialogue
+category: media
+version: "2.6.1-patch.1"
 icon: https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/icon.svg
 description: |-
-  LAPSE synchronise les sous-titres externes des films et des séries avec les dialogues. L’analyse démarre automatiquement dans les dossiers sélectionnés à l’installation.
+  LAPSE scans your movie and TV folders on startup. It adjusts external subtitles in place and keeps a .bak copy of each original by default.
 
-  Chaque correction peut être annulée. Si le résultat est incertain, LAPSE laisse le fichier intact.
+  If you use Bazarr, turn off its automatic audio synchronization before installing or upgrading. Bazarr can still download subtitles.
 
-  [Guide d’installation et utilisation avec Bazarr](https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse)
+  LAPSE aligns subtitles using an embedded subtitle track or the audio. You can review uncertain matches and undo corrections in the library.
+
+  [Setup and recovery guide](https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse)
 developer: Rasmus Stisen Jensen
 website: https://schwponaco.org/lapse/
 repo: https://github.com/Schwponaco-org/lapse
 support: https://github.com/killianprovin/umbrel-apps/issues
-submitter: killianprovin
-submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse
-port: 18764
-defaultShell: server
-gallery:
-  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/guide.svg
-releaseNotes: "LAPSE 2.6.1 améliore la détection des épisodes doubles et la navigation dans les grandes bibliothèques. Depuis la version 2.6.0 en lecture seule, la mise à jour active la synchronisation automatique avec sauvegarde des originaux. Si Bazarr est utilisé, sa synchronisation automatique doit être désactivée."
 dependencies: []
 permissions:
   - STORAGE_DOWNLOADS
+port: 18764
+path: ""
+defaultShell: server
+gallery:
+  - https://raw.githubusercontent.com/killianprovin/umbrel-apps/main/provin-lapse/guide.svg
+releaseNotes: "Updated the folder prompts in English. LAPSE stays at 2.6.1. Upgrading from 2.6.0 enables automatic subtitle edits with backups. Disable automatic audio synchronization in Bazarr first."
 backupIgnore:
   - data/cache/*
+submitter: killianprovin
+submission: https://github.com/killianprovin/umbrel-apps/tree/main/provin-lapse

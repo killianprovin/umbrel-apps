@@ -2,34 +2,41 @@
 
 # LAPSE
 
-LAPSE synchronise les sous-titres externes avec les dialogues d’un film ou d’un épisode. Il utilise une piste intégrée à la vidéo ou analyse la bande-son.
+LAPSE aligns external subtitles with dialogue using an embedded subtitle track or the audio.
 
-<img src="guide.svg" width="600" alt="Exemple de décalage de 800 millisecondes avant et après correction.">
+**Before you install or upgrade**
 
-## Installation
+LAPSE scans both folders on startup and can overwrite subtitles. This also applies if you used the read-only 2.6.0 package. Back up your subtitles first. Try a small folder before selecting your whole library.
 
-Le choix des dossiers **Films** et **Séries** se fait dans Umbrel. LAPSE a besoin d’un accès en écriture pour corriger les sous-titres et conserver les originaux. Les fichiers d’une même vidéo partagent le même nom de base.
+If you use Bazarr, turn off **Enable Automatic Subtitles Audio Synchronization** under **Settings → Subtitles → Processing → Audio Synchronization**. Keep subtitle downloads enabled. LAPSE handles the timing.
 
-```text
-Film (2024).mkv
-Film (2024).fr.srt
-Film (2024).en.srt
-```
+## Choose your folders
 
-**Avec Bazarr** · Bazarr peut continuer à télécharger les sous-titres. Pour éviter deux corrections successives, la synchronisation automatique de Bazarr doit être désactivée avant l’installation de LAPSE, dans **Settings → Subtitles → Processing → Audio Synchronization**.
+1. In Umbrel, select writable **Movies** and **TV shows** folders. Point them at the same files your media server uses.
+2. Keep each subtitle next to its video and match the base name.
 
-## Bibliothèque
+   ```text
+   Night Train (2026).mkv
+   Night Train (2026).en.srt
+   Night Train (2026).fr.srt
+   ```
 
-L’analyse démarre à l’installation. LAPSE surveille ensuite les nouveaux fichiers et vérifie les dossiers toutes les six heures. La première analyse peut solliciter le disque pendant plusieurs heures.
+3. Open LAPSE in Umbrel and check **Library**. The first scan can take hours on a large library.
 
-| Dans Library | Fonction |
+<img src="guide.svg" width="600" alt="Moving two early subtitles 800 milliseconds later aligns them with the start of each line of dialogue.">
+
+## Review or undo a change
+
+| In Library | What to expect |
 | --- | --- |
-| **Synced** | Sous-titre corrigé ou déjà synchronisé. |
-| **Unsure** | Résultat incertain. Le fichier reste intact. |
-| **Undo selected** | Restauration de l’original à partir du fichier `.bak` situé à côté du sous-titre. |
-| **Scan now** | Recherche des changements dans les dossiers. |
-| **Sync selected again** | Nouvelle analyse de la sélection. |
+| **Synced** | LAPSE corrected the timing or found the subtitle already in sync. |
+| **Unsure** | The original is unchanged. Review the proposed timing in the separate `.lapse-unsure` file if one was written. |
+| **Undo selected** | Restore the original and leave that subtitle alone on future scans. |
+| **Sync selected again** | Reprocess the selected subtitles. |
+| **Scan now** | Look for changes across both folders. |
 
-Les réglages enregistrés dans **Settings** sont prioritaires. Par défaut, LAPSE ignore les décalages constants inférieurs à 80 ms.
+By default, LAPSE saves the original as a `.bak` file next to the subtitle. Keep these files for undo. Back up your media folders separately from the app database.
 
-[Documentation](https://github.com/Schwponaco-org/lapse/blob/main/docs/docker.md) · [Versions](https://github.com/Schwponaco-org/lapse/releases)
+LAPSE watches for new files and rescans every six hours. The package uses strict matching and a minimum shift of 80 ms. Preferences saved in **Settings** take precedence over these defaults.
+
+[Upstream documentation](https://github.com/Schwponaco-org/lapse/blob/main/docs/docker.md) · [Report a packaging issue](https://github.com/killianprovin/umbrel-apps/issues)
